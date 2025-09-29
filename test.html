@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineReview - Test Page</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .test-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        input, button {
+            padding: 10px;
+            margin: 5px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .result {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 10px;
+            white-space: pre-wrap;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🎬 CineReview - API Test</h1>
+        <p>This page helps test if your OMDB API key works and diagnose any issues.</p>
+        
+        <div>
+            <h3>Test OMDB API</h3>
+            <input type="text" id="test-search" placeholder="Enter movie name (e.g., Guardians)" value="Guardians">
+            <button onclick="testAPI()">Test API</button>
+            <button onclick="openCineReview()">Open CineReview App</button>
+        </div>
+        
+        <div id="result" class="result" style="display: none;"></div>
+        
+        <div style="margin-top: 20px;">
+            <h3>Troubleshooting Steps:</h3>
+            <ol>
+                <li><strong>CORS Issues:</strong> Run from a local server instead of opening the file directly</li>
+                <li><strong>API Key:</strong> Your key is: <code>18eb08b1</code></li>
+                <li><strong>Rate Limits:</strong> Free OMDB keys have 1000 requests per day</li>
+                <li><strong>Local Server Options:</strong>
+                    <ul>
+                        <li>Python: <code>python -m http.server 8000</code></li>
+                        <li>Node.js: <code>npx http-server</code></li>
+                        <li>VS Code: Use Live Server extension</li>
+                    </ul>
+                </li>
+            </ol>
+        </div>
+    </div>
+
+    <script>
+        async function testAPI() {
+            const searchTerm = document.getElementById('test-search').value.trim();
+            const resultDiv = document.getElementById('result');
+            
+            if (!searchTerm) {
+                showResult('Please enter a movie name to search', 'error');
+                return;
+            }
+            
+            try {
+                showResult('Testing API connection...', 'info');
+                
+                const url = `https://www.omdbapi.com/?apikey=18eb08b1&s=${encodeURIComponent(searchTerm)}`;
+                console.log('Testing URL:', url);
+                
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                console.log('API Response:', data);
+                
+                if (data.Response === 'True') {
+                    showResult(`✅ SUCCESS! Found ${data.totalResults} movies for "${searchTerm}"
+
+First result:
+- Title: ${data.Search[0].Title}
+- Year: ${data.Search[0].Year}
+- Type: ${data.Search[0].Type}
+- IMDb ID: ${data.Search[0].imdbID}
+
+Your API key is working correctly!`, 'success');
+                } else {
+                    showResult(`❌ API Error: ${data.Error}
+
+This might be because:
+- Movie not found (try "Guardians" or "Batman")
+- Invalid API key
+- Rate limit exceeded`, 'error');
+                }
+                
+            } catch (error) {
+                console.error('Test Error:', error);
+                
+                let errorMsg = `❌ Connection Error: ${error.message}
+
+This is likely a CORS issue. Solutions:
+1. Run from a local server (recommended)
+2. Use a CORS proxy
+3. Use browser extension to disable CORS (not recommended for security)
+
+Error Details: ${error.toString()}`;
+                
+                showResult(errorMsg, 'error');
+            }
+        }
+        
+        function showResult(message, type) {
+            const resultDiv = document.getElementById('result');
+            resultDiv.style.display = 'block';
+            resultDiv.textContent = message;
+            resultDiv.className = `result ${type}`;
+        }
+        
+        function openCineReview() {
+            window.open('index.html', '_blank');
+        }
+        
+        // Auto-test on page load
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                testAPI();
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
