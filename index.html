@@ -8,45 +8,43 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
 </head>
 <body>
+
+    
+    <div class="floating-elements">
+        <div class="floating-element"></div>
+        <div class="floating-element"></div>
+        <div class="floating-element"></div>
+        <div class="floating-element"></div>
+        <div class="floating-element"></div>
+    </div>
+
     <div class="container">
-        <!-- Header -->
+        
         <header>
-            <nav class="navbar">
-                <div class="nav-brand">
-                    <h1><i class="fas fa-film"></i> CineReview</h1>
-                    <p class="tagline">🇮🇳 Discover & Review Amazing Cinema</p>
-                </div>
-                <div class="nav-links">
-                    <button class="nav-btn active" data-filter="all">
-                        <i class="fas fa-home"></i> All Movies
-                    </button>
-                    <button class="nav-btn" data-filter="top">
-                        <i class="fas fa-star"></i> Top Rated
-                    </button>
-                    <button class="nav-btn" data-filter="latest">
-                        <i class="fas fa-clock"></i> Latest
-                    </button>
-                    <button class="nav-btn" data-filter="reviews">
-                        <i class="fas fa-heart"></i> My Reviews
-                    </button>
-                    <button id="theme-toggle" class="theme-btn">
-                        <i class="fas fa-moon"></i>
-                    </button>
-                </div>
-            </nav>
+            <div class="header-content">
+                <h1><i class="fas fa-film"></i> CineReview</h1>
+                <p class="tagline">🇮🇳 Discover & Review Amazing Cinema</p>
+            </div>
         </header>
 
-        <!-- Search Section -->
+        
         <section class="search-section">
             <div class="search-container">
                 <div class="search-box">
                     <input type="text" id="search-input" placeholder="Search for movies...">
                     <button id="search-btn"><i class="fas fa-search"></i></button>
                 </div>
+                <div class="api-selector hidden">
+                    <label for="api-select">API:</label>
+                    <select id="api-select">
+                        <option value="omdb">OMDB</option>
+                        <option value="tmdb">TMDB</option>
+                    </select>
+                </div>
             </div>
         </section>
 
-        <!-- Welcome Section -->
+        
         <div id="welcome-section" class="welcome-section">
             <div class="welcome-content">
                 <h2>🎭 Welcome to CineReview</h2>
@@ -63,13 +61,13 @@
             </div>
         </div>
 
-        <!-- Loading Indicator -->
+        
         <div id="loading" class="loading hidden">
             <i class="fas fa-spinner fa-spin"></i>
             <p>Searching movies...</p>
         </div>
 
-        <!-- Results Section -->
+        
         <section class="results-section">
             <div id="results-header" class="results-header hidden">
                 <h2>Search Results</h2>
@@ -89,7 +87,7 @@
             </div>
         </section>
 
-        <!-- Pagination -->
+        
         <div id="pagination" class="pagination hidden">
             <button id="prev-btn" class="page-btn">
                 <i class="fas fa-chevron-left"></i> Previous
@@ -101,7 +99,7 @@
         </div>
     </div>
 
-    <!-- Movie Detail Modal -->
+    
     <div id="movie-modal" class="modal hidden">
         <div class="modal-content">
             <span class="close-btn" id="close-modal">&times;</span>
@@ -123,7 +121,7 @@
                         <p><strong>Cast:</strong> <span id="modal-actors"></span></p>
                     </div>
                     
-                    <!-- User Rating Section -->
+                    
                     <div class="user-rating-section">
                         <h3>Your Rating</h3>
                         <div class="star-rating" id="star-rating">
@@ -136,14 +134,14 @@
                         <p id="rating-text">Click stars to rate</p>
                     </div>
 
-                    <!-- Review Section -->
+                    
                     <div class="review-section">
                         <h3>Write a Review</h3>
                         <textarea id="review-input" placeholder="Share your thoughts about this movie..." rows="4"></textarea>
                         <button id="submit-review" class="submit-btn">Submit Review</button>
                     </div>
 
-                    <!-- User Reviews Display -->
+                    
                     <div class="reviews-display">
                         <h3>User Reviews</h3>
                         <div id="reviews-list" class="reviews-list"></div>
@@ -153,7 +151,7 @@
         </div>
     </div>
 
-    <!-- API Key Modal -->
+    
     <div id="api-key-modal" class="modal">
         <div class="modal-content api-key-content">
             <h3>API Key Required</h3>

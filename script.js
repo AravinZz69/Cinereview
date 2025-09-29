@@ -1,4 +1,4 @@
-// CineReview - Movie Review Platform JavaScript
+
 
 class CineReview {
     constructor() {
@@ -22,58 +22,83 @@ class CineReview {
     }
 
     setupEventListeners() {
-        // Search functionality
-        document.getElementById('search-btn').addEventListener('click', () => this.searchMovies());
-        document.getElementById('search-input').addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') this.searchMovies();
-        });
 
-        // Navbar buttons
-        document.querySelectorAll('.nav-btn[data-filter]').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                this.handleNavFilter(e.target.closest('.nav-btn').dataset.filter);
-                // Update active state
-                document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-                e.target.closest('.nav-btn').classList.add('active');
-            });
-        });
-
-        // Theme toggle
-        document.getElementById('theme-toggle').addEventListener('click', () => this.toggleTheme());
-
-        // Sort functionality
-        document.getElementById('sort-select').addEventListener('change', (e) => {
-            this.sortMovies(e.target.value);
-        });
-
-        // Pagination
-        document.getElementById('prev-btn').addEventListener('click', () => this.changePage(-1));
-        document.getElementById('next-btn').addEventListener('click', () => this.changePage(1));
-
-        // Modal functionality
-        document.getElementById('close-modal').addEventListener('click', () => this.closeModal());
-        document.getElementById('movie-modal').addEventListener('click', (e) => {
-            if (e.target.id === 'movie-modal') this.closeModal();
-        });
-
-        // Rating functionality
-        document.querySelectorAll('.star').forEach(star => {
-            star.addEventListener('click', (e) => this.setRating(e.target.dataset.rating));
-            star.addEventListener('mouseenter', (e) => this.highlightStars(e.target.dataset.rating));
-        });
+        const searchBtn = document.getElementById('search-btn');
+        const searchInput = document.getElementById('search-input');
         
-        document.getElementById('star-rating').addEventListener('mouseleave', () => this.resetStars());
+        if (searchBtn) {
+            searchBtn.addEventListener('click', () => this.searchMovies());
+        }
+        if (searchInput) {
+            searchInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') this.searchMovies();
+            });
+        }
 
-        // Review functionality
-        document.getElementById('submit-review').addEventListener('click', () => this.submitReview());
 
-        // API Key modal
-        document.getElementById('save-api-key').addEventListener('click', () => this.saveApiKey());
-        document.getElementById('api-key-input').addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') this.saveApiKey();
-        });
+        const apiSelect = document.getElementById('api-select');
+        if (apiSelect) {
+            apiSelect.addEventListener('change', () => {
+                this.checkApiKeys();
+            });
+        }
 
-        // Escape key to close modals
+
+
+
+        const sortSelect = document.getElementById('sort-select');
+        if (sortSelect) {
+            sortSelect.addEventListener('change', (e) => {
+                this.sortMovies(e.target.value);
+            });
+        }
+
+
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        if (prevBtn) {
+            prevBtn.addEventListener('click', () => this.changePage(-1));
+        }
+        if (nextBtn) {
+            nextBtn.addEventListener('click', () => this.changePage(1));
+        }
+
+
+        const closeModal = document.getElementById('close-modal');
+        const movieModal = document.getElementById('movie-modal');
+        
+        if (closeModal) {
+            closeModal.addEventListener('click', () => this.closeModal());
+        }
+        if (movieModal) {
+            movieModal.addEventListener('click', (e) => {
+                if (e.target.id === 'movie-modal') this.closeModal();
+            });
+        }
+
+
+        this.setupStarRating();
+
+
+        const submitReview = document.getElementById('submit-review');
+        if (submitReview) {
+            submitReview.addEventListener('click', () => this.submitReview());
+        }
+
+
+        const saveApiKey = document.getElementById('save-api-key');
+        const apiKeyInput = document.getElementById('api-key-input');
+        
+        if (saveApiKey) {
+            saveApiKey.addEventListener('click', () => this.saveApiKey());
+        }
+        if (apiKeyInput) {
+            apiKeyInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') this.saveApiKey();
+            });
+        }
+
+
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
                 this.closeModal();
@@ -82,8 +107,36 @@ class CineReview {
         });
     }
 
+    setupStarRating() {
+
+        const starRating = document.getElementById('star-rating');
+        if (starRating) {
+            const stars = starRating.querySelectorAll('.star');
+            stars.forEach(star => {
+
+                star.replaceWith(star.cloneNode(true));
+            });
+            
+
+            const newStars = starRating.querySelectorAll('.star');
+            newStars.forEach(star => {
+                star.addEventListener('click', (e) => this.setRating(e.target.dataset.rating));
+                star.addEventListener('mouseenter', (e) => this.highlightStars(e.target.dataset.rating));
+            });
+            
+            starRating.addEventListener('mouseleave', () => this.resetStars());
+        }
+    }
+
     checkApiKeys() {
-        if (!this.apiKeys.omdb) {
+        const apiSelect = document.getElementById('api-select');
+        if (!apiSelect) {
+            console.warn('API selector not found, defaulting to OMDB');
+            return this.apiKeys.omdb ? true : false;
+        }
+        
+        const selectedApi = apiSelect.value;
+        if (!this.apiKeys[selectedApi]) {
             this.showApiKeyModal();
             return false;
         }
@@ -91,10 +144,20 @@ class CineReview {
     }
 
     async loadDefaultMovies() {
-        // Wait a bit for the page to fully load
-        setTimeout(async () => {
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', () => {
+                setTimeout(() => this.executeDefaultLoad(), 500);
+            });
+        } else {
+            setTimeout(() => this.executeDefaultLoad(), 500);
+        }
+    }
+
+    async executeDefaultLoad() {
+        try {
             if (this.checkApiKeys()) {
-                // Extended list of popular Indian movies to load
+
                 const indianMovies = [
                     'Dangal', 'Baahubali', 'RRR', '3 Idiots', 'PK', 
                     'Lagaan', 'Taare Zameen Par', 'Zindagi Na Milegi Dobara',
@@ -109,14 +172,16 @@ class CineReview {
                 
                 await this.loadMultipleMovies(indianMovies);
             }
-        }, 1000);
+        } catch (error) {
+            console.error('Error in executeDefaultLoad:', error);
+        }
     }
 
     async loadMultipleMovies(movieTitles) {
         try {
             this.showLoading();
             
-            // Update welcome section to show loading progress
+
             const featuredText = document.querySelector('.featured-text span');
             if (featuredText) {
                 featuredText.textContent = 'Loading 20 featured Indian movies...';
@@ -126,7 +191,7 @@ class CineReview {
             let loadedCount = 0;
             const maxMovies = 20;
 
-            // Load movies in batches to avoid overwhelming the API
+
             const batchSize = 5;
             for (let i = 0; i < movieTitles.length && allMovies.length < maxMovies; i += batchSize) {
                 const batch = movieTitles.slice(i, i + batchSize);
@@ -145,7 +210,7 @@ class CineReview {
                                 movieData = this.formatOMDBMovie(data);
                             }
                         } else {
-                            // For TMDB, search first then get details
+
                             const searchResponse = await fetch(`https://api.themoviedb.org/3/search/movie?api_key=${this.apiKeys.tmdb}&query=${encodeURIComponent(movieTitle)}`);
                             const searchData = await searchResponse.json();
                             if (searchData.results && searchData.results.length > 0) {
@@ -158,11 +223,11 @@ class CineReview {
                         
                         if (movieData) {
                             loadedCount++;
-                            // Update progress
+
                             if (featuredText) {
                                 featuredText.textContent = `Loading featured movies... (${loadedCount}/${maxMovies})`;
                             }
-                            // Update progress bar
+
                             const progressFill = document.querySelector('.progress-fill');
                             if (progressFill) {
                                 const percentage = (loadedCount / maxMovies) * 100;
@@ -181,13 +246,13 @@ class CineReview {
                 const validMovies = batchResults.filter(movie => movie !== null);
                 allMovies.push(...validMovies);
 
-                // Add small delay between batches to be respectful to API
+
                 if (i + batchSize < movieTitles.length && allMovies.length < maxMovies) {
                     await new Promise(resolve => setTimeout(resolve, 500));
                 }
             }
 
-            // If we couldn't load 20 movies, try some backup searches
+
             if (allMovies.length < maxMovies) {
                 const backupSearches = ['bollywood', 'hindi', 'indian'];
                 for (const searchTerm of backupSearches) {
@@ -202,13 +267,13 @@ class CineReview {
                 }
             }
 
-            // Display the movies
+
             this.currentMovies = allMovies.slice(0, maxMovies);
             this.displayMovies(this.currentMovies);
             this.showResults();
             this.hideWelcomeSection();
 
-            // Update the results header
+
             const resultsHeader = document.querySelector('.results-header h2');
             if (resultsHeader) {
                 resultsHeader.innerHTML = `🎬 Featured Indian Cinema Collection (${this.currentMovies.length} movies)`;
@@ -256,23 +321,41 @@ class CineReview {
     }
 
     showApiKeyModal() {
-        document.getElementById('api-key-modal').style.display = 'flex';
-        document.getElementById('api-key-input').focus();
+        const modal = document.getElementById('api-key-modal');
+        const input = document.getElementById('api-key-input');
+        
+        if (modal) {
+            modal.style.display = 'flex';
+        }
+        if (input) {
+            input.focus();
+        }
     }
 
     closeApiKeyModal() {
-        document.getElementById('api-key-modal').style.display = 'none';
+        const modal = document.getElementById('api-key-modal');
+        if (modal) {
+            modal.style.display = 'none';
+        }
     }
 
     saveApiKey() {
-        const apiKey = document.getElementById('api-key-input').value.trim();
-        const selectedApi = document.getElementById('api-select').value;
+        const apiKeyInput = document.getElementById('api-key-input');
+        const apiSelect = document.getElementById('api-select');
+        
+        if (!apiKeyInput || !apiSelect) {
+            this.showNotification('Error accessing form elements', 'error');
+            return;
+        }
+        
+        const apiKey = apiKeyInput.value.trim();
+        const selectedApi = apiSelect.value;
         
         if (apiKey) {
             this.apiKeys[selectedApi] = apiKey;
             localStorage.setItem(`${selectedApi}_api_key`, apiKey);
             this.closeApiKeyModal();
-            document.getElementById('api-key-input').value = '';
+            apiKeyInput.value = '';
             this.showNotification('API Key saved successfully!', 'success');
         } else {
             this.showNotification('Please enter a valid API key', 'error');
@@ -300,7 +383,12 @@ class CineReview {
         this.hideResults();
 
         try {
-            let movies = await this.searchOMDB(searchTerm, page);
+            let movies = [];
+            if (selectedApi === 'omdb') {
+                movies = await this.searchOMDB(searchTerm, page);
+            } else {
+                movies = await this.searchTMDB(searchTerm, page);
+            }
 
             this.currentMovies = movies;
             this.displayMovies(movies);
@@ -480,34 +568,59 @@ class CineReview {
     showMovieDetails(movie) {
         this.currentMovieId = movie.id;
         
-        // Populate modal with movie data
-        document.getElementById('modal-poster').src = movie.poster;
-        document.getElementById('modal-title').textContent = movie.title;
-        document.getElementById('modal-year').textContent = movie.year;
-        document.getElementById('modal-runtime').textContent = movie.runtime;
-        document.getElementById('modal-genre').textContent = movie.genre;
-        document.getElementById('modal-imdb-rating').textContent = `${movie.imdbRating}⭐`;
-        document.getElementById('modal-plot').textContent = movie.plot;
-        document.getElementById('modal-director').textContent = movie.director;
-        document.getElementById('modal-actors').textContent = movie.actors;
 
-        // Load user rating and reviews
+        const modalElements = {
+            'modal-poster': movie.poster,
+            'modal-title': movie.title,
+            'modal-year': movie.year,
+            'modal-runtime': movie.runtime,
+            'modal-genre': movie.genre,
+            'modal-imdb-rating': `${movie.imdbRating}⭐`,
+            'modal-plot': movie.plot,
+            'modal-director': movie.director,
+            'modal-actors': movie.actors
+        };
+
+        Object.entries(modalElements).forEach(([id, value]) => {
+            const element = document.getElementById(id);
+            if (element) {
+                if (id === 'modal-poster') {
+                    element.src = value;
+                } else {
+                    element.textContent = value;
+                }
+            }
+        });
+
+
+        this.setupStarRating();
+
+
         this.loadUserRating(movie.id);
         this.loadUserReviews(movie.id);
 
-        // Show modal
-        document.getElementById('movie-modal').classList.remove('hidden');
-        document.getElementById('movie-modal').classList.add('show');
-        document.body.style.overflow = 'hidden';
+
+        const modal = document.getElementById('movie-modal');
+        if (modal) {
+            modal.classList.remove('hidden');
+            modal.classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
     }
 
     closeModal() {
-        document.getElementById('movie-modal').classList.remove('show');
-        document.getElementById('movie-modal').classList.add('hidden');
+        const modal = document.getElementById('movie-modal');
+        if (modal) {
+            modal.classList.remove('show');
+            modal.classList.add('hidden');
+        }
         document.body.style.overflow = 'auto';
         
-        // Reset form
-        document.getElementById('review-input').value = '';
+
+        const reviewInput = document.getElementById('review-input');
+        if (reviewInput) {
+            reviewInput.value = '';
+        }
         this.resetStars();
     }
 
@@ -646,7 +759,7 @@ class CineReview {
                 this.updateStars(review.rating);
             }
             
-            // Remove the original review
+
             this.deleteReview(reviewId, false);
             this.showNotification('Review loaded for editing', 'info');
         }
@@ -683,7 +796,7 @@ class CineReview {
                 sortedMovies.sort((a, b) => a.title.localeCompare(b.title));
                 break;
             default:
-                // Keep original order (relevance)
+
                 break;
         }
 
@@ -703,7 +816,7 @@ class CineReview {
         document.getElementById('prev-btn').disabled = this.currentPage <= 1;
     }
 
-    // Local Storage Management
+
     getMovieData(movieId) {
         const data = localStorage.getItem(`movie_${movieId}`);
         return data ? JSON.parse(data) : {};
@@ -718,76 +831,14 @@ class CineReview {
         return movieData.userRating || null;
     }
 
-    // Navigation and Filtering
-    async handleNavFilter(filter) {
-        switch(filter) {
-            case 'all':
-                // Reset to default state
-                this.loadDefaultMovies();
-                break;
-            case 'top':
-                // Filter current movies by rating
-                if (this.currentMovies.length) {
-                    const sortedMovies = [...this.currentMovies].sort((a, b) => {
-                        const ratingA = parseFloat(a.imdbRating) || 0;
-                        const ratingB = parseFloat(b.imdbRating) || 0;
-                        return ratingB - ratingA;
-                    });
-                    this.displayMovies(sortedMovies);
-                } else {
-                    await this.loadDefaultMovies();
-                }
-                break;
-            case 'latest':
-                // Filter by year
-                if (this.currentMovies.length) {
-                    const sortedMovies = [...this.currentMovies].sort((a, b) => {
-                        const yearA = parseInt(a.year) || 0;
-                        const yearB = parseInt(b.year) || 0;
-                        return yearB - yearA;
-                    });
-                    this.displayMovies(sortedMovies);
-                } else {
-                    await this.loadDefaultMovies();
-                }
-                break;
-            case 'reviews':
-                // Show movies with user reviews
-                const reviewedMovies = this.currentMovies.filter(movie => {
-                    const movieData = this.getMovieData(movie.id);
-                    return movieData.reviews && movieData.reviews.length > 0;
-                });
-                if (reviewedMovies.length) {
-                    this.displayMovies(reviewedMovies);
-                } else {
-                    this.showNotification('No reviewed movies found. Start by rating some movies!', 'info');
-                }
-                break;
-        }
-    }
 
-    // Theme Management
     loadTheme() {
-        const theme = localStorage.getItem('theme') || 'light';
-        document.documentElement.setAttribute('data-theme', theme);
-        this.updateThemeIcon(theme);
+
+        document.documentElement.setAttribute('data-theme', 'light');
+        localStorage.removeItem('theme');
     }
 
-    toggleTheme() {
-        const currentTheme = document.documentElement.getAttribute('data-theme');
-        const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-        
-        document.documentElement.setAttribute('data-theme', newTheme);
-        localStorage.setItem('theme', newTheme);
-        this.updateThemeIcon(newTheme);
-    }
 
-    updateThemeIcon(theme) {
-        const icon = document.querySelector('#theme-toggle i');
-        icon.className = theme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
-    }
-
-    // UI Helper Methods
     showLoading() {
         document.getElementById('loading').classList.remove('hidden');
     }
@@ -829,7 +880,7 @@ class CineReview {
     }
 
     showNotification(message, type = 'info') {
-        // Create notification element
+
         const notification = document.createElement('div');
         notification.className = `notification notification-${type}`;
         notification.style.cssText = `
@@ -846,10 +897,10 @@ class CineReview {
         `;
         notification.textContent = message;
 
-        // Add to page
+
         document.body.appendChild(notification);
 
-        // Remove after 3 seconds
+
         setTimeout(() => {
             notification.style.animation = 'slideOutRight 0.3s ease';
             setTimeout(() => notification.remove(), 300);
@@ -857,7 +908,7 @@ class CineReview {
     }
 }
 
-// Add notification animations to CSS
+
 const notificationStyles = document.createElement('style');
 notificationStyles.textContent = `
     @keyframes slideInRight {
@@ -884,14 +935,22 @@ notificationStyles.textContent = `
 `;
 document.head.appendChild(notificationStyles);
 
-// Initialize the application
-let cineReview;
-document.addEventListener('DOMContentLoaded', () => {
-    cineReview = new CineReview();
-});
 
-// Global functions for onclick events
-window.cineReview = null;
-document.addEventListener('DOMContentLoaded', () => {
-    window.cineReview = new CineReview();
-});
+let cineReview;
+
+
+function initializeApp() {
+    if (!cineReview) {
+        cineReview = new CineReview();
+        window.cineReview = cineReview;
+        console.log('CineReview application initialized successfully');
+    }
+}
+
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initializeApp);
+} else {
+
+    initializeApp();
+}
