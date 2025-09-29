@@ -28,9 +28,14 @@ class CineReview {
             if (e.key === 'Enter') this.searchMovies();
         });
 
-        // API selector
-        document.getElementById('api-select').addEventListener('change', () => {
-            this.checkApiKeys();
+        // Navbar buttons
+        document.querySelectorAll('.nav-btn[data-filter]').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                this.handleNavFilter(e.target.closest('.nav-btn').dataset.filter);
+                // Update active state
+                document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+                e.target.closest('.nav-btn').classList.add('active');
+            });
         });
 
         // Theme toggle
@@ -78,8 +83,7 @@ class CineReview {
     }
 
     checkApiKeys() {
-        const selectedApi = document.getElementById('api-select').value;
-        if (!this.apiKeys[selectedApi]) {
+        if (!this.apiKeys.omdb) {
             this.showApiKeyModal();
             return false;
         }
@@ -296,12 +300,7 @@ class CineReview {
         this.hideResults();
 
         try {
-            let movies = [];
-            if (selectedApi === 'omdb') {
-                movies = await this.searchOMDB(searchTerm, page);
-            } else {
-                movies = await this.searchTMDB(searchTerm, page);
-            }
+            let movies = await this.searchOMDB(searchTerm, page);
 
             this.currentMovies = movies;
             this.displayMovies(movies);
@@ -717,6 +716,54 @@ class CineReview {
     getUserRating(movieId) {
         const movieData = this.getMovieData(movieId);
         return movieData.userRating || null;
+    }
+
+    // Navigation and Filtering
+    async handleNavFilter(filter) {
+        switch(filter) {
+            case 'all':
+                // Reset to default state
+                this.loadDefaultMovies();
+                break;
+            case 'top':
+                // Filter current movies by rating
+                if (this.currentMovies.length) {
+                    const sortedMovies = [...this.currentMovies].sort((a, b) => {
+                        const ratingA = parseFloat(a.imdbRating) || 0;
+                        const ratingB = parseFloat(b.imdbRating) || 0;
+                        return ratingB - ratingA;
+                    });
+                    this.displayMovies(sortedMovies);
+                } else {
+                    await this.loadDefaultMovies();
+                }
+                break;
+            case 'latest':
+                // Filter by year
+                if (this.currentMovies.length) {
+                    const sortedMovies = [...this.currentMovies].sort((a, b) => {
+                        const yearA = parseInt(a.year) || 0;
+                        const yearB = parseInt(b.year) || 0;
+                        return yearB - yearA;
+                    });
+                    this.displayMovies(sortedMovies);
+                } else {
+                    await this.loadDefaultMovies();
+                }
+                break;
+            case 'reviews':
+                // Show movies with user reviews
+                const reviewedMovies = this.currentMovies.filter(movie => {
+                    const movieData = this.getMovieData(movie.id);
+                    return movieData.reviews && movieData.reviews.length > 0;
+                });
+                if (reviewedMovies.length) {
+                    this.displayMovies(reviewedMovies);
+                } else {
+                    this.showNotification('No reviewed movies found. Start by rating some movies!', 'info');
+                }
+                break;
+        }
     }
 
     // Theme Management

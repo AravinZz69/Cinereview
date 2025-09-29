@@ -46,32 +46,19 @@ A dynamic web application for searching movies, viewing details, rating films, a
 2. Sign up for a free account
 3. Get your API key
 
-**TMDB API (More detailed data):**
-1. Visit [TMDB](https://www.themoviedb.org/settings/api)
-2. Create an account
-3. Request an API key
+
 
 ### 2. Installation
 
-1. **Clone or download this repository**
-   ```bash
-   git clone [your-repo-url]
-   cd cinereview
-   ```
 
-2. **Open the application**
+
+1. **Open the application**
    - Simply open `index.html` in your web browser
    - Or use a local server (recommended):
      ```bash
      # Using Python
      python -m http.server 8000
-     
-     # Using Node.js
-     npx http-server
-     
-     # Using PHP
-     php -S localhost:8000
-     ```
+
 
 3. **Enter your API key**
    - On first launch, you'll be prompted to enter your API key
@@ -117,11 +104,7 @@ cinereview/
 // Details: https://www.omdbapi.com/?apikey=[KEY]&i=[IMDB_ID]
 ```
 
-### TMDB API Format
-```javascript
-// Search: https://api.themoviedb.org/3/search/movie?api_key=[KEY]&query=[SEARCH_TERM]
-// Details: https://api.themoviedb.org/3/movie/[ID]?api_key=[KEY]
-```
+
 
 ## Local Storage Schema
 
@@ -174,46 +157,3 @@ cinereview/
 - [ ] Export reviews to PDF/CSV
 - [ ] Offline mode support
 - [ ] Progressive Web App features
-
-## License
-
-This project is open source and available under the [MIT License](LICENSE).
-
-## Troubleshooting
-
-### Common Issues
-
-**API Key Not Working:**
-- Verify your API key is correct
-- Check if you've exceeded rate limits
-- Ensure you're using the right API (OMDB vs TMDB)
-
-**Movies Not Loading:**
-- Check your internet connection
-- Verify API key is saved correctly
-- Look at browser console for error messages
-
-**Reviews Not Saving:**
-- Ensure Local Storage is enabled in your browser
-- Check if you're in private/incognito mode
-- Clear browser cache and try again
-
-**Mobile Display Issues:**
-- Ensure viewport meta tag is present
-- Test in different mobile browsers
-- Check CSS media queries
-
-### Getting Help
-
-If you encounter issues:
-1. Check the browser console for errors
-2. Verify your API keys are valid
-3. Test with different movies
-4. Try clearing Local Storage
-5. Open an issue in the repository
-
-## Credits
-
-- Movie data provided by [OMDB API](http://www.omdbapi.com/) and [TMDB](https://www.themoviedb.org/)
-- Icons by [Font Awesome](https://fontawesome.com/)
-- Built with love for movie enthusiasts! 🎬

@@ -11,13 +11,29 @@
     <div class="container">
         <!-- Header -->
         <header>
-            <div class="header-content">
-                <h1><i class="fas fa-film"></i> CineReview</h1>
-                <p class="tagline">🇮🇳 Discover & Review Amazing Cinema</p>
-                <button id="theme-toggle" class="theme-btn">
-                    <i class="fas fa-moon"></i>
-                </button>
-            </div>
+            <nav class="navbar">
+                <div class="nav-brand">
+                    <h1><i class="fas fa-film"></i> CineReview</h1>
+                    <p class="tagline">🇮🇳 Discover & Review Amazing Cinema</p>
+                </div>
+                <div class="nav-links">
+                    <button class="nav-btn active" data-filter="all">
+                        <i class="fas fa-home"></i> All Movies
+                    </button>
+                    <button class="nav-btn" data-filter="top">
+                        <i class="fas fa-star"></i> Top Rated
+                    </button>
+                    <button class="nav-btn" data-filter="latest">
+                        <i class="fas fa-clock"></i> Latest
+                    </button>
+                    <button class="nav-btn" data-filter="reviews">
+                        <i class="fas fa-heart"></i> My Reviews
+                    </button>
+                    <button id="theme-toggle" class="theme-btn">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                </div>
+            </nav>
         </header>
 
         <!-- Search Section -->
@@ -26,13 +42,6 @@
                 <div class="search-box">
                     <input type="text" id="search-input" placeholder="Search for movies...">
                     <button id="search-btn"><i class="fas fa-search"></i></button>
-                </div>
-                <div class="api-selector">
-                    <label for="api-select">API:</label>
-                    <select id="api-select">
-                        <option value="omdb">OMDB</option>
-                        <option value="tmdb">TMDB</option>
-                    </select>
                 </div>
             </div>
         </section>
